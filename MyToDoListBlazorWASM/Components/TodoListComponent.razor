@@ -1,0 +1,54 @@
+﻿@inject ITodoService TodoService
+
+<div>
+    <h2>Todo List</h2>
+    @if(IsLoading)
+    {
+        <div class="d-flex justify-content-center">
+            <LoadingComponent />
+        </div>
+    }
+    else
+    {
+        @if (TodoList != null && TodoList.Any())
+        {
+            <ul class="list-group">
+                @foreach (TodoItem todoItem in TodoList)
+                {
+                    <TodoItemComponent ToDoItem="@todoItem" OnDelete="HandleDeleteAsync" />
+                }
+            </ul>
+        }
+        else
+        {
+            <p>You're free today</p>
+        }
+    }
+    <div class="d-flex justify-content-end mt-2">
+        <button class="btn btn-warning" @onclick="HandleSaveChangesAsync">Save Changes</button>
+    </div>
+</div>
+
+@code {
+    private List<TodoItem> TodoList { get; set; }
+    private bool IsLoading { get; set; } = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+        TodoList = await TodoService.GetTodoItemListAsync();
+        await Task.Delay(1000);
+        IsLoading = false;
+    }
+
+    private async Task HandleSaveChangesAsync()
+    {
+        await TodoService.SaveChangesAsync(TodoList);
+    }
+
+    private async Task HandleDeleteAsync(string id)
+    {
+        await TodoService.DeleteTodoItemAsync(id);
+        TodoList = await TodoService.GetTodoItemListAsync();
+    }
+}
